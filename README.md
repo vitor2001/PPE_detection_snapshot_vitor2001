@@ -26,6 +26,28 @@ We used the PPE detection dataset available on Roboflow for training our model. 
 - Run main.py : `python app.py`
 - Upload Image/Video to detect object or Start Live videocam 
 
+## Snapshot demo (added)
+
+- Open the snapshot UI: `http://127.0.0.1:5000/snapshot`
+- The page will open your webcam. There is a "Carregar modelo (safe, CPU)" button that
+	preloads the YOLO model in CPU mode (recommended if your machine has no GPU or
+	you experienced crashes). Click it first and wait for the status to change to
+	"modelo: carregado (CPU)". Then click "Tirar foto & Analisar".
+
+## Safe model loading notes
+
+- The code includes `YOLO_Video.load_model(device='cpu')` and an endpoint `/load_model`
+	to preload the weights in CPU-only mode. This helps avoid driver-related crashes on
+	machines where GPU drivers or CUDA may be unstable.
+
+## Recommended workflows
+
+- If you want to avoid running heavy native binaries on Windows hosts, consider:
+	- Using a Conda environment and installing the CPU-only PyTorch.
+	- Running the app inside Docker (Linux container) to isolate native dependencies.
+	- Converting the model to ONNX and running inference in the browser with
+		`onnxruntime-web`.
+
 
 ## Results : 
 
