@@ -1,5 +1,4 @@
 cvzone
-ultralytics==8.0.26
 hydra-core
 matplotlib
 numpy

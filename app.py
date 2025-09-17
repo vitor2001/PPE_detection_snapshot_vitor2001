@@ -22,6 +22,11 @@ app = Flask(__name__)
 
 app.config['SECRET_KEY'] = 'vinayak'
 app.config['UPLOAD_FOLDER'] = 'static/files'
+app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024  # 5 MB
+
+# import inference helper
+from YOLO_Video import infer_image_bytes
+from YOLO_Video import load_model
 
 
 #Use FlaskForm to get input video file  from user
@@ -87,6 +92,40 @@ def video():
 def webapp():
     #return Response(generate_frames(path_x = session.get('video_path', None),conf_=round(float(session.get('conf_', None))/100,2)),mimetype='multipart/x-mixed-replace; boundary=frame')
     return Response(generate_frames_web(path_x=0), mimetype='multipart/x-mixed-replace; boundary=frame')
+
+
+@app.route('/snapshot', methods=['GET'])
+def snapshot_page():
+    session.clear()
+    return render_template('snapshot.html')
+
+
+@app.route('/api/infer', methods=['POST'])
+def api_infer():
+    # Accept multipart/form-data with field 'image'
+    if 'image' not in request.files:
+        return jsonify({'error': 'image not provided'}), 400
+    f = request.files['image']
+    try:
+        img_bytes = f.read()
+        dets = infer_image_bytes(img_bytes, conf_threshold=0.5)
+        return jsonify({'detections': dets})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/load_model', methods=['POST','GET'])
+def preload_model():
+    """Endpoint to explicitly preload the YOLO model in CPU mode.
+
+    Use this if you want to avoid the first-request latency and control when
+    the heavy model load happens (for example, call this during off-hours).
+    """
+    try:
+        load_model(device='cpu')
+        return jsonify({'status': 'loaded'})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
 
 if __name__ == "__main__":
     app.run(debug=True)
