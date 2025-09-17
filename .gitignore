@@ -1,3 +1,37 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+.venv/
+.venv*/
+.env/
+.venv311/
+
+# VSCode
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# PyTorch checkpoints / weights (if you want them out of git)
+*.pt
+*.pth
+
+# Logs and dumps
+*.log
+C:\Windows\Minidump/
+.stackdump
+
+# node / web
+node_modules/
+
+# Ignore static files that are user-uploaded
+static/files/
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
